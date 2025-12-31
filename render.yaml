@@ -1,0 +1,35 @@
+services:
+  # Backend Service
+  - type: web
+    name: smart-health-backend
+    env: node
+    plan: free
+    buildCommand: cd smart_health/server && npm install
+    startCommand: cd smart_health/server && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGO_URL
+        fromDatabase:
+          name: smart-health-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+
+  # Frontend Service  
+  - type: web
+    name: smart-health-frontend
+    env: static
+    plan: free
+    buildCommand: cd smart_health/web && npm install && npm run build
+    staticPublishPath: smart_health/web/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://smart-health-backend.onrender.com
+
+# Database
+databases:
+  - name: smart-health-db
+    plan: free
